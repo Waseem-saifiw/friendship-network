@@ -50,6 +50,21 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
  .intro{text-align:center}
  h1{font-size:38px}
 }
+ .privacy-section label{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin:16px 0;
+ cursor:pointer;
+}
+
+.privacy-section input[type="checkbox"]{
+ width:19px;
+ height:19px;
+ padding:0;
+ accent-color:#38bdf8;
+ cursor:pointer;
+}
 </style>
 </head>
 <body>
@@ -126,6 +141,23 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
   </form>
 
   <div id="profileMessage" class="message" aria-live="polite"></div>
+  <div class="privacy-section" style="margin-top:30px;padding-top:22px;border-top:1px solid #354c68">
+ <h2>Privacy Settings</h2>
+ <p class="subtitle">Control what other members can see.</p>
+
+ <div id="privacyOptions">
+  <label><input type="checkbox" id="showFullName"> Show Full Name</label>
+  <label><input type="checkbox" id="showUsername"> Show Username</label>
+  <label><input type="checkbox" id="showPhoto"> Show Profile Photo</label>
+  <label><input type="checkbox" id="showBio"> Show Bio</label>
+  <label><input type="checkbox" id="showWebsite"> Show Website</label>
+  <label><input type="checkbox" id="profileDiscoverable"> Allow People to Find Me</label>
+  <label><input type="checkbox" id="showFriendsList"> Show My Friends List</label>
+ </div>
+
+ <button type="button" class="primary" id="savePrivacyBtn" onclick="savePrivacySettings()">Save Privacy Settings</button>
+ <div id="privacyMessage" class="message"></div>
+</div>
   <button class="secondary" onclick="logout()">Logout</button>
  </section>
 </main>
@@ -216,7 +248,78 @@ async function loadProfile(){
  await displayProfilePhoto(existingAvatarPath);
  showProfileMessage("Profile loaded.","success");
 }
+ async function loadPrivacySettings(){
+ if(!currentUser)return;
 
+ const {data,error}=await supabaseClient
+  .from("profile_visibility")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  document.getElementById("privacyMessage").textContent=error.message;
+  document.getElementById("privacyMessage").className="message error";
+  return;
+ }
+
+ if(!data){
+  document.getElementById("privacyMessage").textContent="Privacy settings not found.";
+  document.getElementById("privacyMessage").className="message error";
+  return;
+ }
+
+ document.getElementById("showFullName").checked=data.show_full_name;
+ document.getElementById("showUsername").checked=data.show_username;
+ document.getElementById("showPhoto").checked=data.show_photo;
+ document.getElementById("showBio").checked=data.show_bio;
+ document.getElementById("showWebsite").checked=data.show_website;
+ document.getElementById("profileDiscoverable").checked=data.profile_discoverable;
+ document.getElementById("showFriendsList").checked=data.show_friends_list;
+
+ document.getElementById("privacyMessage").textContent="Privacy settings loaded.";
+ document.getElementById("privacyMessage").className="message success";
+}
+async function savePrivacySettings(){
+ if(!currentUser)return;
+
+ const btn=document.getElementById("savePrivacyBtn");
+ btn.disabled=true;
+ btn.textContent="Saving...";
+
+ const settings={
+  show_full_name:document.getElementById("showFullName").checked,
+  show_username:document.getElementById("showUsername").checked,
+  show_photo:document.getElementById("showPhoto").checked,
+  show_bio:document.getElementById("showBio").checked,
+  show_website:document.getElementById("showWebsite").checked,
+  profile_discoverable:document.getElementById("profileDiscoverable").checked,
+  show_friends_list:document.getElementById("showFriendsList").checked,
+  updated_at:new Date().toISOString()
+ };
+
+ try{
+  const {error}=await supabaseClient
+   .from("profile_visibility")
+   .update(settings)
+   .eq("user_id",currentUser.id);
+
+  if(error)throw error;
+
+  const msg=document.getElementById("privacyMessage");
+  msg.textContent="Privacy settings saved successfully!";
+  msg.className="message success";
+
+ }catch(error){
+  const msg=document.getElementById("privacyMessage");
+  msg.textContent=error.message||"Unable to save privacy settings.";
+  msg.className="message error";
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Save Privacy Settings";
+ }
+}
+ 
 async function displayProfilePhoto(path){
  const img=document.getElementById("photoPreview");
  const placeholder=document.getElementById("photoPlaceholder");
