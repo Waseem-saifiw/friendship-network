@@ -4,231 +4,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Friendship Network - Build meaningful connections and explore your circle of friends.">
-<title>Friendship Network | Connect Beyond Boundaries</title>
+<title>Friendship Network | Connect</title>
+<meta name="description" content="Build meaningful friendships and explore your personal friendship network.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
- font-family:Arial, sans-serif;
+ font-family:Arial,sans-serif;
  background:#081426;
- color:#fff;
- line-height:1.6;
+ color:white;
+ min-height:100vh;
 }
 header{
+ padding:20px 7%;
  display:flex;
  justify-content:space-between;
  align-items:center;
- padding:22px 7%;
- border-bottom:1px solid #23334b;
+ border-bottom:1px solid #253751;
 }
-.logo{font-size:23px;font-weight:bold;color:#fff}
-.logo span{color:#55c5ff}
-nav{display:flex;gap:25px;align-items:center}
-nav a{color:#cbd5e1;text-decoration:none;font-size:14px}
-.btn{
- display:inline-block;
- padding:12px 22px;
- border-radius:8px;
- background:#38bdf8;
- color:#061426;
- text-decoration:none;
- font-weight:bold;
-}
-.btn-outline{
- border:1px solid #38bdf8;
- color:#38bdf8;
- background:transparent;
-}
-.hero{
- min-height:590px;
+.logo{font-size:23px;font-weight:bold}
+.logo span{color:#38bdf8}
+main{
+ min-height:85vh;
  display:flex;
  align-items:center;
- justify-content:space-between;
- gap:40px;
- padding:80px 8%;
+ justify-content:center;
+ gap:65px;
+ padding:50px 7%;
+ flex-wrap:wrap;
 }
-.hero-content{max-width:600px}
-.tag{
- color:#38bdf8;
- font-size:13px;
- letter-spacing:2px;
- text-transform:uppercase;
-}
-h1{
- font-size:clamp(40px,6vw,65px);
- line-height:1.12;
- margin:20px 0;
-}
+.intro{max-width:480px}
+.intro small{color:#38bdf8;letter-spacing:2px}
+h1{font-size:48px;line-height:1.15;margin:20px 0}
 h1 span{color:#38bdf8}
-.hero p{color:#aab8cc;font-size:17px;margin-bottom:30px}
-.hero-buttons{display:flex;gap:14px;flex-wrap:wrap}
-.visual{
- width:390px;
- max-width:100%;
- min-height:340px;
- border:1px solid #263b58;
- border-radius:22px;
- background:linear-gradient(145deg,#142b48,#0b192c);
- display:flex;
- align-items:center;
- justify-content:center;
- position:relative;
-}
-.network{
- width:290px;height:250px;position:relative;
-}
-.node{
- position:absolute;
- width:65px;height:65px;
- border-radius:50%;
- display:flex;
- align-items:center;
- justify-content:center;
- background:#173e60;
- border:2px solid #38bdf8;
- font-size:25px;
- z-index:2;
-}
-.n1{left:112px;top:0}
-.n2{left:0;top:100px}
-.n3{right:0;top:100px}
-.n4{left:112px;bottom:0}
-.line{
- position:absolute;height:2px;
- background:#38bdf8;
- transform-origin:left center;
- opacity:.65;
-}
-.l1{width:125px;left:145px;top:65px;transform:rotate(135deg)}
-.l2{width:125px;left:145px;top:65px;transform:rotate(45deg)}
-.l3{width:125px;left:35px;top:132px;transform:rotate(45deg)}
-.l4{width:125px;left:145px;top:132px;transform:rotate(135deg)}
-section.features{padding:75px 8%;background:#0d1d32}
-.section-title{text-align:center;margin-bottom:45px}
-.section-title h2{font-size:34px;margin-bottom:10px}
-.section-title p{color:#9aabc1}
-.cards{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:22px;
-}
+.intro p{color:#b4c2d4;font-size:16px;line-height:1.8}
 .card{
- background:#13263e;
- border:1px solid #263c58;
- padding:28px;
- border-radius:15px;
+ width:100%;
+ max-width:390px;
+ background:#12243b;
+ padding:30px;
+ border:1px solid #2b405d;
+ border-radius:17px;
+ box-shadow:0 15px 50px #0005;
 }
-.card .emoji{font-size:30px}
-.card h3{margin:15px 0 8px}
-.card p{color:#aab8cc;font-size:14px}
-.join{
- padding:80px 20px;
- text-align:center;
+.card h2{margin-bottom:8px}
+.subtitle{color:#aab8cc;font-size:13px;margin-bottom:22px}
+.tabs{display:flex;gap:10px;margin-bottom:22px}
+.tabs button{
+ flex:1;padding:11px;border-radius:7px;
+ border:1px solid #36516f;background:transparent;
+ color:#cbd5e1;cursor:pointer;
 }
-.join h2{font-size:35px;margin-bottom:12px}
-.join p{color:#aab8cc;margin-bottom:25px}
-footer{
- padding:25px;
- text-align:center;
- border-top:1px solid #23334b;
- color:#8495aa;
- font-size:13px;
+.tabs button.active{background:#38bdf8;color:#071426;border-color:#38bdf8}
+label{display:block;font-size:13px;margin:14px 0 7px}
+input{
+ width:100%;padding:13px;
+ background:#09182a;color:white;
+ border:1px solid #354c68;
+ border-radius:7px;outline:none;
 }
+input:focus{border-color:#38bdf8}
+.primary{
+ width:100%;padding:14px;margin-top:20px;
+ background:#38bdf8;color:#071426;
+ font-weight:bold;border:0;border-radius:7px;
+ cursor:pointer;
+}
+.primary:disabled{opacity:.6;cursor:wait}
+.extra{
+ display:block;text-align:right;margin-top:12px;
+ color:#38bdf8;font-size:13px;cursor:pointer;
+ background:none;border:0;
+}
+.message{font-size:13px;margin-top:15px;line-height:1.6}
+.success{color:#4ade80}
+.error{color:#f87171}
+footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
+#dashboard{display:none}
 @media(max-width:750px){
- header{padding:18px 5%}
- nav a:not(.btn){display:none}
- .hero{padding:65px 6%;flex-direction:column;text-align:center}
- .hero-buttons{justify-content:center}
- .visual{width:100%;max-width:390px}
+ main{gap:35px;padding:45px 6%}
+ .intro{text-align:center}
+ h1{font-size:38px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
  <div class="logo">Friendship<span>Network</span></div>
- <nav>
-  <a href="#features">Features</a>
-  <a href="#about">About</a>
-  <a class="btn btn-outline" href="#join">Login</a>
-  <a class="btn" href="#join">Sign Up</a>
- </nav>
 </header>
 
-<main>
-<section class="hero" id="about">
- <div class="hero-content">
-  <div class="tag">More than just social networking</div>
+<main id="authSection">
+
+ <section class="intro">
+  <small>MORE THAN SOCIAL NETWORKING</small>
   <h1>Your World.<br>Your Friends.<br><span>Your Network.</span></h1>
   <p>
-   Discover meaningful connections, build your personal friendship
+   Build meaningful connections, discover your friendship
    network and stay connected with the people who matter.
   </p>
-  <div class="hero-buttons">
-   <a href="#join" class="btn">Get Started</a>
-   <a href="#features" class="btn btn-outline">Explore Features</a>
-  </div>
- </div>
+ </section>
 
- <div class="visual">
-  <div class="network">
-   <div class="line l1"></div>
-   <div class="line l2"></div>
-   <div class="line l3"></div>
-   <div class="line l4"></div>
-   <div class="node n1">👤</div>
-   <div class="node n2">👥</div>
-   <div class="node n3">👤</div>
-   <div class="node n4">👥</div>
-  </div>
- </div>
-</section>
+ <section class="card">
+  <h2 id="formTitle">Welcome Back</h2>
+  <p class="subtitle" id="formSubtitle">Login to your personal network.</p>
 
-<section class="features" id="features">
- <div class="section-title">
-  <h2>Everything in Your Network</h2>
-  <p>One place to manage your friendships and connections.</p>
- </div>
-
- <div class="cards">
-  <div class="card">
-   <div class="emoji">🌐</div>
-   <h3>Friendship Map</h3>
-   <p>Explore your friendship network through an interactive connection map.</p>
+  <div class="tabs">
+   <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+   <button id="signupTab" onclick="showForm('signup')">Sign Up</button>
   </div>
 
-  <div class="card">
-   <div class="emoji">🔒</div>
-   <h3>Privacy First</h3>
-   <p>Your personal information stays protected through privacy-based access.</p>
-  </div>
+  <form id="authForm">
+   <div id="nameField" style="display:none">
+    <label>Full Name</label>
+    <input id="fullName" type="text" placeholder="Your full name">
+   </div>
 
-  <div class="card">
-   <div class="emoji">💬</div>
-   <h3>Private Chat</h3>
-   <p>Connect and communicate with your accepted friends.</p>
-  </div>
+   <div id="mobileField" style="display:none">
+    <label>Mobile Number (Optional)</label>
+    <input id="mobile" type="tel" placeholder="10-digit mobile number">
+   </div>
 
-  <div class="card">
-   <div class="emoji">👥</div>
-   <h3>Group Connections</h3>
-   <p>Create groups and bring your friends together in one place.</p>
-  </div>
- </div>
-</section>
+   <label>Email Address</label>
+   <input id="email" type="email" placeholder="Enter your email" required>
 
-<section class="join" id="join">
- <h2>Build Your Friendship Network</h2>
- <p>Your connections. Your community. Your network.</p>
- <a href="#" class="btn">Coming Soon</a>
-</section>
+   <label>Password</label>
+   <input id="password" type="password" placeholder="Enter password" minlength="6" required>
+
+   <button type="submit" class="primary" id="submitBtn">Login</button>
+  </form>
+
+  <button class="extra" id="forgotBtn" onclick="forgotPassword()">Forgot Password?</button>
+
+  <div id="message" class="message" aria-live="polite"></div>
+ </section>
+
 </main>
 
-<footer>
- © 2026 Friendship Network. All rights reserved.
-</footer>
+<main id="dashboard">
+ <section class="card">
+  <h2>Welcome!</h2>
+  <p class="subtitle" id="userEmail"></p>
+  <p>Your account is connected successfully.</p>
+  <button class="primary" onclick="logout()">Logout</button>
+ </section>
+</main>
+
+<footer>© 2026 Friendship Network. All rights reserved.</footer>
+
+<script>
+const SUPABASE_URL = "https://drcrvubplupddtitxdnv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0aKBKg6UEnNmgSTSnav-aA_70TCfSPB";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let currentMode = "login";
+
+function showMessage(text,type){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.className="message "+type;
+}
+
+function showForm(mode){
+ currentMode=mode;
+ const signup=mode==="signup";
+
+ document.getElementById("formTitle").textContent=
+  signup?"Create Your Account":"Welcome Back";
+
+ document.getElementById("formSubtitle").textContent=
+  signup?"Join your personal friendship network.":"Login to your personal network.";
+
+ document.getElementById("nameField").style.display=signup?"block":"none";
+ document.getElementById("mobileField").style.display=signup?"block":"none";
+
+ document.getElementById("loginTab").classList.toggle("active",!signup);
+ document.getElementById("signupTab").classList.toggle("active",signup);
+
+ document.getElementById("submitBtn").textContent=signup?"Create Account":"Login";
+ document.getElementById("forgotBtn").style.display=signup?"none":"block";
+ document.getElementById("message").textContent="";
+}
+
+async function checkSession(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){showMessage(error.message,"error");return;}
+ if(data.session) showDashboard(data.session.user);
+}
+
+function showDashboard(user){
+ document.getElementById("authSection").style.display="none";
+ document.getElementById("dashboard").style.display="flex";
+ document.getElementById("userEmail").textContent=user.email||"Logged in";
+}
+
+document.getElementById("authForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const btn=document.getElementById("submitBtn");
+ btn.disabled=true;
+ btn.textContent="Please wait...";
+ showMessage("","");
+
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ let result;
+
+ try{
+  if(currentMode==="signup"){
+   const fullName=document.getElementById("fullName").value.trim();
+   const mobile=document.getElementById("mobile").value.trim();
+
+   if(!fullName){
+    throw new Error("Please enter your full name.");
+   }
+
+   if(mobile && !/^[0-9]{10}$/.test(mobile)){
+    throw new Error("Enter a valid 10-digit mobile number.");
+   }
+
+   result=await supabaseClient.auth.signUp({
+    email,
+    password,
+    options:{
+     emailRedirectTo:window.location.origin,
+     data:{
+      full_name:fullName,
+      mobile:mobile||null
+     }
+    }
+   });
+
+   if(result.error) throw result.error;
+
+   if(result.data.session){
+    showDashboard(result.data.user);
+   }else{
+    showMessage("Account created! Please check your email and verify your account before logging in.","success");
+   }
+
+  }else{
+   result=await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+   });
+
+   if(result.error) throw result.error;
+   showDashboard(result.data.user);
+  }
+
+ }catch(error){
+  showMessage(error.message||"Something went wrong.","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent=currentMode==="signup"?"Create Account":"Login";
+ }
+});
+
+async function forgotPassword(){
+ const email=document.getElementById("email").value.trim();
+
+ if(!email){
+  showMessage("Please enter your email address first.","error");
+  return;
+ }
+
+ try{
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin
+  });
+  if(error) throw error;
+  showMessage("Password reset link sent. Check your email.","success");
+ }catch(error){
+  showMessage(error.message,"error");
+ }
+}
+
+async function logout(){
+ await supabaseClient.auth.signOut();
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("authSection").style.display="flex";
+ showForm("login");
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" && session){
+  showDashboard(session.user);
+ }
+});
+
+checkSession();
+</script>
 
 </body>
 </html>
