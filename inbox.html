@@ -115,6 +115,9 @@ let activeFriend=null;
   
 let activeConversation = null;
 
+
+let activeChannel = null;
+
 async function openChat(friend){
     activeConversation = friend;
 
@@ -125,7 +128,30 @@ async function openChat(friend){
     document.getElementById("sendMessageBtn").disabled = false;
 
     await loadChatMessages();
+
+    if(activeChannel){
+        await db.removeChannel(activeChannel);
+        activeChannel = null;
+    }
+
+    activeChannel = db
+        .channel("chat-" + friend.friendship_id)
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "messages",
+                filter: "friendship_id=eq." + friend.friendship_id
+            },
+            async function(){
+                await loadChatMessages();
+                await loadConversations();
+            }
+        )
+        .subscribe();
 }
+
 
 async function loadChatMessages(){
     const area = document.getElementById("chatMessages");
