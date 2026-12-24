@@ -579,7 +579,7 @@ document.getElementById("peopleSearchInput").addEventListener("keydown",function
 
     const {data, error} = await supabaseClient.rpc(
         "search_people",
-        {p_query: query}
+        {search_text: query}
     );
 
     if(error){
