@@ -541,6 +541,7 @@ if(!data || !data.nodes || data.nodes.length === 0){
 }
 
 networkNodes = data.nodes;
+ console.log("NETWORK DATA:", data.nodes);
 networkEdges = data.edges || [];
 visNodes = new vis.DataSet(
     networkNodes.map(person => ({
