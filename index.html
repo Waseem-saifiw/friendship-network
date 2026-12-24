@@ -283,6 +283,7 @@ async function showDashboard(user){
  await loadProfile();
  await loadPrivacySettings();
  await loadBlockedUsers();
+ await loadNetwork();
 }
 
  
@@ -531,6 +532,7 @@ async function loadNetwork(){
  message.textContent="Network loaded successfully.";
  message.className="message success";
 }
+ document.getElementById("refreshNetworkBtn").addEventListener("click",loadNetwork);
  async function unblockUser(blockedUserId){
  const message=document.getElementById("blockedUsersMessage");
 
