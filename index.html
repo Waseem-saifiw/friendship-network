@@ -155,6 +155,17 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
   <label><input type="checkbox" id="showFriendsList"> Show My Friends List</label>
  </div>
 
+   <div class="privacy-section" style="margin-top:30px;padding-top:22px;border-top:1px solid #354c68">
+ <h2>Blocked Users</h2>
+ <p class="subtitle">Manage people you have blocked.</p>
+
+ <div id="blockedUsersList">
+  <p class="file-note">Loading blocked users...</p>
+ </div>
+
+ <div id="blockedUsersMessage" class="message" aria-live="polite"></div>
+</div>
+   
  <button type="button" class="primary" id="savePrivacyBtn" onclick="savePrivacySettings()">Save Privacy Settings</button>
  <div id="privacyMessage" class="message"></div>
 </div>
@@ -217,8 +228,10 @@ async function showDashboard(user){
  document.getElementById("userEmail").textContent=user.email||"Logged in";
  await loadProfile();
  await loadPrivacySettings();
+ await loadBlockedUsers();
 }
 
+ 
 async function loadProfile(){
  if(!currentUser)return;
 
@@ -319,6 +332,82 @@ async function savePrivacySettings(){
   btn.disabled=false;
   btn.textContent="Save Privacy Settings";
  }
+}
+
+ async function loadBlockedUsers(){
+ const list=document.getElementById("blockedUsersList");
+ const message=document.getElementById("blockedUsersMessage");
+
+ list.textContent="Loading blocked users...";
+ message.textContent="";
+
+ const {data,error}=await supabaseClient.rpc("get_my_blocked_users");
+
+ if(error){
+  list.textContent="";
+  message.textContent=error.message;
+  message.className="message error";
+  return;
+ }
+
+ list.textContent="";
+
+ if(!data||data.length===0){
+  list.textContent="You have not blocked anyone.";
+  return;
+ }
+
+ data.forEach(user=>{
+  const item=document.createElement("div");
+  item.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;margin-top:10px;background:#09182a;border:1px solid #354c68;border-radius:8px;";
+
+  const details=document.createElement("div");
+
+  const name=document.createElement("strong");
+  name.textContent=user.full_name||"Unknown User";
+
+  const username=document.createElement("p");
+  username.className="file-note";
+  username.textContent=user.username?"@"+user.username:"";
+
+  details.appendChild(name);
+  details.appendChild(username);
+
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="secondary";
+  button.style.cssText="width:auto;margin:0;padding:9px 14px;";
+  button.textContent="Unblock";
+  button.addEventListener("click",()=>unblockUser(user.blocked_user_id));
+
+  item.appendChild(details);
+  item.appendChild(button);
+  list.appendChild(item);
+ });
+}
+
+ async function unblockUser(blockedUserId){
+ const message=document.getElementById("blockedUsersMessage");
+
+ if(!confirm("Are you sure you want to unblock this user?"))return;
+
+ message.textContent="Unblocking...";
+ message.className="message";
+
+ const {error}=await supabaseClient.rpc("unblock_user",{
+  p_blocked_id:blockedUserId
+ });
+
+ if(error){
+  message.textContent=error.message;
+  message.className="message error";
+  return;
+ }
+
+ message.textContent="User unblocked. Permanent restriction still remains.";
+ message.className="message success";
+
+ await loadBlockedUsers();
 }
  
 async function displayProfilePhoto(path){
