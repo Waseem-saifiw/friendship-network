@@ -6,83 +6,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Friendship Network | Connect</title>
 <meta name="description" content="Build meaningful friendships and explore your personal friendship network.">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- font-family:Arial,sans-serif;
- background:#081426;
- color:white;
- min-height:100vh;
-}
-header{
- padding:20px 7%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid #253751;
-}
+body{font-family:Arial,sans-serif;background:#081426;color:white;min-height:100vh}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #253751}
 .logo{font-size:23px;font-weight:bold}
 .logo span{color:#38bdf8}
-main{
- min-height:85vh;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:65px;
- padding:50px 7%;
- flex-wrap:wrap;
-}
+main{min-height:85vh;display:flex;align-items:center;justify-content:center;gap:65px;padding:50px 7%;flex-wrap:wrap}
 .intro{max-width:480px}
 .intro small{color:#38bdf8;letter-spacing:2px}
 h1{font-size:48px;line-height:1.15;margin:20px 0}
 h1 span{color:#38bdf8}
 .intro p{color:#b4c2d4;font-size:16px;line-height:1.8}
-.card{
- width:100%;
- max-width:390px;
- background:#12243b;
- padding:30px;
- border:1px solid #2b405d;
- border-radius:17px;
- box-shadow:0 15px 50px #0005;
-}
+.card{width:100%;max-width:430px;background:#12243b;padding:30px;border:1px solid #2b405d;border-radius:17px;box-shadow:0 15px 50px #0005}
 .card h2{margin-bottom:8px}
 .subtitle{color:#aab8cc;font-size:13px;margin-bottom:22px}
 .tabs{display:flex;gap:10px;margin-bottom:22px}
-.tabs button{
- flex:1;padding:11px;border-radius:7px;
- border:1px solid #36516f;background:transparent;
- color:#cbd5e1;cursor:pointer;
-}
+.tabs button{flex:1;padding:11px;border-radius:7px;border:1px solid #36516f;background:transparent;color:#cbd5e1;cursor:pointer}
 .tabs button.active{background:#38bdf8;color:#071426;border-color:#38bdf8}
 label{display:block;font-size:13px;margin:14px 0 7px}
-input{
- width:100%;padding:13px;
- background:#09182a;color:white;
- border:1px solid #354c68;
- border-radius:7px;outline:none;
-}
-input:focus{border-color:#38bdf8}
-.primary{
- width:100%;padding:14px;margin-top:20px;
- background:#38bdf8;color:#071426;
- font-weight:bold;border:0;border-radius:7px;
- cursor:pointer;
-}
+input,textarea{width:100%;padding:13px;background:#09182a;color:white;border:1px solid #354c68;border-radius:7px;outline:none;font:inherit}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{border-color:#38bdf8}
+.primary{width:100%;padding:14px;margin-top:20px;background:#38bdf8;color:#071426;font-weight:bold;border:0;border-radius:7px;cursor:pointer}
 .primary:disabled{opacity:.6;cursor:wait}
-.extra{
- display:block;text-align:right;margin-top:12px;
- color:#38bdf8;font-size:13px;cursor:pointer;
- background:none;border:0;
-}
-.message{font-size:13px;margin-top:15px;line-height:1.6}
+.extra{display:block;text-align:right;margin-top:12px;color:#38bdf8;font-size:13px;cursor:pointer;background:none;border:0}
+.message{font-size:13px;margin-top:15px;line-height:1.6;overflow-wrap:anywhere}
 .success{color:#4ade80}
 .error{color:#f87171}
 footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
-#dashboard{display:none}
+#dashboard{display:none;min-height:85vh}
+.profile-card{width:100%;max-width:650px}
+.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8;background:#09182a;display:block;margin:15px auto}
+.profile-heading{text-align:center;margin-bottom:22px}
+.profile-heading p{color:#aab8cc;font-size:13px;margin-top:7px}
+#photoPreview{display:none}
+.file-note{font-size:12px;color:#aab8cc;margin-top:7px}
+.secondary{width:100%;padding:12px;margin-top:12px;background:transparent;color:#38bdf8;border:1px solid #38bdf8;border-radius:7px;cursor:pointer}
 @media(max-width:750px){
  main{gap:35px;padding:45px 6%}
  .intro{text-align:center}
@@ -97,14 +59,10 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
 </header>
 
 <main id="authSection">
-
  <section class="intro">
   <small>MORE THAN SOCIAL NETWORKING</small>
   <h1>Your World.<br>Your Friends.<br><span>Your Network.</span></h1>
-  <p>
-   Build meaningful connections, discover your friendship
-   network and stay connected with the people who matter.
-  </p>
+  <p>Build meaningful connections, discover your friendship network and stay connected with the people who matter.</p>
  </section>
 
  <section class="card">
@@ -121,34 +79,54 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
     <label>Full Name</label>
     <input id="fullName" type="text" placeholder="Your full name">
    </div>
-
    <div id="mobileField" style="display:none">
     <label>Mobile Number (Optional)</label>
     <input id="mobile" type="tel" placeholder="10-digit mobile number">
    </div>
-
    <label>Email Address</label>
    <input id="email" type="email" placeholder="Enter your email" required>
-
    <label>Password</label>
    <input id="password" type="password" placeholder="Enter password" minlength="6" required>
-
    <button type="submit" class="primary" id="submitBtn">Login</button>
   </form>
-
   <button class="extra" id="forgotBtn" onclick="forgotPassword()">Forgot Password?</button>
-
   <div id="message" class="message" aria-live="polite"></div>
  </section>
-
 </main>
 
 <main id="dashboard">
- <section class="card">
-  <h2>Welcome!</h2>
-  <p class="subtitle" id="userEmail"></p>
-  <p>Your account is connected successfully.</p>
-  <button class="primary" onclick="logout()">Logout</button>
+ <section class="card profile-card">
+  <div class="profile-heading">
+   <h2>My Profile</h2>
+   <p id="userEmail"></p>
+  </div>
+
+  <img id="photoPreview" class="avatar" alt="Profile photo">
+  <div id="photoPlaceholder" class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:35px">👤</div>
+
+  <form id="profileForm">
+   <label>Profile Photo</label>
+   <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+   <p class="file-note">JPG, PNG or WEBP. Maximum size 2 MB.</p>
+
+   <label>Full Name</label>
+   <input id="profileName" type="text" maxlength="100" required>
+
+   <label>Username</label>
+   <input id="profileUsername" type="text" maxlength="30" placeholder="e.g. waseem123" required>
+   <p class="file-note">Use letters, numbers and underscore only.</p>
+
+   <label>Bio / About Me</label>
+   <textarea id="profileBio" maxlength="500" placeholder="Write something about yourself..."></textarea>
+
+   <label>Personal Website</label>
+   <input id="profileWebsite" type="url" maxlength="300" placeholder="https://example.com">
+
+   <button type="submit" class="primary" id="saveProfileBtn">Save Profile</button>
+  </form>
+
+  <div id="profileMessage" class="message" aria-live="polite"></div>
+  <button class="secondary" onclick="logout()">Logout</button>
  </section>
 </main>
 
@@ -164,9 +142,17 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let currentMode = "login";
+let currentUser = null;
+let existingAvatarPath = null;
 
 function showMessage(text,type){
  const el=document.getElementById("message");
+ el.textContent=text;
+ el.className="message "+type;
+}
+
+function showProfileMessage(text,type){
+ const el=document.getElementById("profileMessage");
  el.textContent=text;
  el.className="message "+type;
 }
@@ -175,18 +161,12 @@ function showForm(mode){
  currentMode=mode;
  const signup=mode==="signup";
 
- document.getElementById("formTitle").textContent=
-  signup?"Create Your Account":"Welcome Back";
-
- document.getElementById("formSubtitle").textContent=
-  signup?"Join your personal friendship network.":"Login to your personal network.";
-
+ document.getElementById("formTitle").textContent=signup?"Create Your Account":"Welcome Back";
+ document.getElementById("formSubtitle").textContent=signup?"Join your personal friendship network.":"Login to your personal network.";
  document.getElementById("nameField").style.display=signup?"block":"none";
  document.getElementById("mobileField").style.display=signup?"block":"none";
-
  document.getElementById("loginTab").classList.toggle("active",!signup);
  document.getElementById("signupTab").classList.toggle("active",signup);
-
  document.getElementById("submitBtn").textContent=signup?"Create Account":"Login";
  document.getElementById("forgotBtn").style.display=signup?"none":"block";
  document.getElementById("message").textContent="";
@@ -195,14 +175,102 @@ function showForm(mode){
 async function checkSession(){
  const {data,error}=await supabaseClient.auth.getSession();
  if(error){showMessage(error.message,"error");return;}
- if(data.session) showDashboard(data.session.user);
+ if(data.session) await showDashboard(data.session.user);
 }
 
-function showDashboard(user){
+async function showDashboard(user){
+ currentUser=user;
  document.getElementById("authSection").style.display="none";
  document.getElementById("dashboard").style.display="flex";
  document.getElementById("userEmail").textContent=user.email||"Logged in";
+ await loadProfile();
 }
+
+async function loadProfile(){
+ if(!currentUser)return;
+
+ showProfileMessage("Loading profile...","");
+
+ const {data,error}=await supabaseClient
+  .from("profiles")
+  .select("full_name,username,bio,avatar_url,website")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  showProfileMessage(error.message,"error");
+  return;
+ }
+
+ if(!data){
+  showProfileMessage("Profile record not found. Please contact support.","error");
+  return;
+ }
+
+ document.getElementById("profileName").value=data.full_name||"";
+ document.getElementById("profileUsername").value=data.username||"";
+ document.getElementById("profileBio").value=data.bio||"";
+ document.getElementById("profileWebsite").value=data.website||"";
+ existingAvatarPath=data.avatar_url||null;
+
+ await displayProfilePhoto(existingAvatarPath);
+ showProfileMessage("Profile loaded.","success");
+}
+
+async function displayProfilePhoto(path){
+ const img=document.getElementById("photoPreview");
+ const placeholder=document.getElementById("photoPlaceholder");
+
+ img.style.display="none";
+ placeholder.style.display="flex";
+
+ if(!path)return;
+
+ const {data,error}=await supabaseClient.storage
+  .from("profile-photos")
+  .createSignedUrl(path,3600);
+
+ if(error){
+  console.error("Photo URL error:",error.message);
+  return;
+ }
+
+ img.src=data.signedUrl;
+ img.onload=()=>{
+  img.style.display="block";
+  placeholder.style.display="none";
+ };
+ img.onerror=()=>{
+  img.style.display="none";
+  placeholder.style.display="flex";
+ };
+}
+
+document.getElementById("avatarFile").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(file.size>2*1024*1024){
+  showProfileMessage("Photo must be smaller than 2 MB.","error");
+  this.value="";
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showProfileMessage("Only JPG, PNG and WEBP images are allowed.","error");
+  this.value="";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=document.getElementById("photoPreview");
+  img.src=reader.result;
+  img.style.display="block";
+  document.getElementById("photoPlaceholder").style.display="none";
+ };
+ reader.readAsDataURL(file);
+});
 
 document.getElementById("authForm").addEventListener("submit",async function(e){
  e.preventDefault();
@@ -214,51 +282,35 @@ document.getElementById("authForm").addEventListener("submit",async function(e){
 
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- let result;
 
  try{
   if(currentMode==="signup"){
    const fullName=document.getElementById("fullName").value.trim();
    const mobile=document.getElementById("mobile").value.trim();
 
-   if(!fullName){
-    throw new Error("Please enter your full name.");
-   }
+   if(!fullName)throw new Error("Please enter your full name.");
+   if(mobile&&!/^[0-9]{10}$/.test(mobile))throw new Error("Enter a valid 10-digit mobile number.");
 
-   if(mobile && !/^[0-9]{10}$/.test(mobile)){
-    throw new Error("Enter a valid 10-digit mobile number.");
-   }
-
-   result=await supabaseClient.auth.signUp({
-    email,
-    password,
+   const result=await supabaseClient.auth.signUp({
+    email,password,
     options:{
      emailRedirectTo:window.location.origin,
-     data:{
-      full_name:fullName,
-      mobile:mobile||null
-     }
+     data:{full_name:fullName,mobile:mobile||null}
     }
    });
 
-   if(result.error) throw result.error;
+   if(result.error)throw result.error;
 
    if(result.data.session){
-    showDashboard(result.data.user);
+    await showDashboard(result.data.user);
    }else{
     showMessage("Account created! Please check your email and verify your account before logging in.","success");
    }
-
   }else{
-   result=await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-   });
-
-   if(result.error) throw result.error;
-   showDashboard(result.data.user);
+   const result=await supabaseClient.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   await showDashboard(result.data.user);
   }
-
  }catch(error){
   showMessage(error.message||"Something went wrong.","error");
  }finally{
@@ -267,9 +319,94 @@ document.getElementById("authForm").addEventListener("submit",async function(e){
  }
 });
 
+document.getElementById("profileForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ if(!currentUser){
+  showProfileMessage("Please login again.","error");
+  return;
+ }
+
+ const btn=document.getElementById("saveProfileBtn");
+ btn.disabled=true;
+ btn.textContent="Saving...";
+ showProfileMessage("Saving your profile...","");
+
+ let uploadedPath=null;
+
+ try{
+  const fullName=document.getElementById("profileName").value.trim();
+  const username=document.getElementById("profileUsername").value.trim().toLowerCase();
+  const bio=document.getElementById("profileBio").value.trim();
+  const website=document.getElementById("profileWebsite").value.trim();
+  const file=document.getElementById("avatarFile").files[0];
+
+  if(!fullName)throw new Error("Please enter your full name.");
+  if(!/^[a-z0-9_]{3,30}$/.test(username)){
+   throw new Error("Username must be 3-30 characters: letters, numbers or underscore.");
+  }
+
+  if(website){
+   const parsed=new URL(website);
+   if(!["http:","https:"].includes(parsed.protocol)){
+    throw new Error("Website must start with http:// or https://");
+   }
+  }
+
+  let newAvatarPath=existingAvatarPath;
+
+  if(file){
+   if(file.size>2*1024*1024)throw new Error("Photo must be smaller than 2 MB.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    throw new Error("Only JPG, PNG and WEBP images are allowed.");
+   }
+
+   const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=currentUser.id+"/profile-photo."+extension;
+
+   const {error:uploadError}=await supabaseClient.storage
+    .from("profile-photos")
+    .upload(path,file,{upsert:true,contentType:file.type});
+
+   if(uploadError)throw uploadError;
+   uploadedPath=path;
+   newAvatarPath=path;
+  }
+
+  const {error:updateError}=await supabaseClient
+   .from("profiles")
+   .update({
+    full_name:fullName,
+    username:username,
+    bio:bio||null,
+    website:website||null,
+    avatar_url:newAvatarPath,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",currentUser.id);
+
+  if(updateError)throw updateError;
+
+  if(existingAvatarPath&&existingAvatarPath!==newAvatarPath){
+   await supabaseClient.storage.from("profile-photos").remove([existingAvatarPath]);
+  }
+
+  existingAvatarPath=newAvatarPath;
+  document.getElementById("avatarFile").value="";
+  await displayProfilePhoto(existingAvatarPath);
+
+  showProfileMessage("Profile saved successfully!","success");
+
+ }catch(error){
+  showProfileMessage(error.message||"Unable to save profile.","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Save Profile";
+ }
+});
+
 async function forgotPassword(){
  const email=document.getElementById("email").value.trim();
-
  if(!email){
   showMessage("Please enter your email address first.","error");
   return;
@@ -279,7 +416,7 @@ async function forgotPassword(){
   const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
    redirectTo:window.location.origin
   });
-  if(error) throw error;
+  if(error)throw error;
   showMessage("Password reset link sent. Check your email.","success");
  }catch(error){
   showMessage(error.message,"error");
@@ -288,19 +425,19 @@ async function forgotPassword(){
 
 async function logout(){
  await supabaseClient.auth.signOut();
+ currentUser=null;
  document.getElementById("dashboard").style.display="none";
  document.getElementById("authSection").style.display="flex";
  showForm("login");
 }
 
 supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN" && session){
-  showDashboard(session.user);
+ if(event==="SIGNED_IN"&&session){
+  setTimeout(()=>showDashboard(session.user),0);
  }
 });
 
 checkSession();
 </script>
-
 </body>
 </html>
