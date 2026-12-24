@@ -32,6 +32,52 @@ button{background:#b8860b;color:#000;border:0;padding:12px 18px;border-radius:8p
 .sidebar{border-right:0;border-bottom:1px solid #333;max-height:260px}
 .chat-area{height:65vh}
 }
+  /* Chat layout */
+.chat-layout{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:20px;
+    max-width:1100px;
+    margin:30px auto;
+    padding:20px;
+}
+.conversation{
+    padding:15px;
+    border-bottom:1px solid #354c68;
+    cursor:pointer;
+}
+.conversation:hover{
+    background:#1b3553;
+}
+@media(max-width:700px){
+    .chat-layout{
+        grid-template-columns:1fr;
+    }
+}
+  
+/* Chat layout */
+.chat-layout{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:20px;
+    max-width:1100px;
+    margin:30px auto;
+    padding:20px;
+}
+.conversation{
+    padding:15px;
+    border-bottom:1px solid #354c68;
+    cursor:pointer;
+}
+.conversation:hover{
+    background:#1b3553;
+}
+@media(max-width:700px){
+    .chat-layout{
+        grid-template-columns:1fr;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -66,6 +112,76 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
 let activeFriend=null;
+  
+let activeConversation = null;
+
+async function openChat(friend){
+    activeConversation = friend;
+
+    document.getElementById("chatTitle").textContent =
+        friend.display_name || "Member";
+
+    document.getElementById("messageInput").disabled = false;
+    document.getElementById("sendMessageBtn").disabled = false;
+
+    await loadChatMessages();
+}
+
+async function loadChatMessages(){
+    const area = document.getElementById("chatMessages");
+
+    if(!activeConversation) return;
+
+    area.textContent = "Loading messages...";
+
+    const {data, error} = await db
+        .from("messages")
+        .select("id,sender_id,message_text,is_seen,created_at")
+        .eq("friendship_id", activeConversation.friendship_id)
+        .order("created_at", {ascending:true});
+
+    if(error){
+        area.textContent = "Unable to load messages: " + error.message;
+        console.error(error);
+        return;
+    }
+
+    area.innerHTML = "";
+
+    if(!data || data.length === 0){
+        area.textContent = "No messages yet. Say hello!";
+    } else {
+        data.forEach(message => {
+            const bubble = document.createElement("div");
+            bubble.style.cssText = "padding:10px 13px;margin:8px 0;border-radius:10px;max-width:80%;overflow-wrap:anywhere;";
+
+            const mine = message.sender_id === currentUser.id;
+
+            bubble.style.marginLeft = mine ? "auto" : "0";
+            bubble.style.background = mine ? "#164e63" : "#253751";
+            bubble.innerHTML = `
+                <div>${escapeHTML(message.message_text)}</div>
+                <small style="color:#cbd5e1;font-size:10px;">
+                    ${new Date(message.created_at).toLocaleString()}
+                </small>
+            `;
+
+            area.appendChild(bubble);
+        });
+    }
+
+    area.scrollTop = area.scrollHeight;
+
+    const {error: seenError} = await db
+        .from("messages")
+        .update({is_seen:true})
+        .eq("friendship_id", activeConversation.friendship_id)
+        .neq("sender_id", currentUser.id)
+        .eq("is_seen", false);
+
+    if(seenError) console.error("Seen update:", seenError);
+}
+
 
 async function init(){
 const {data,error}=await db.auth.getSession();
@@ -76,6 +192,51 @@ return;
 currentUser=data.session.user;
 await loadConversations();
 }
+
+async function sendMessage(){
+    if(!activeConversation) return;
+
+    const input = document.getElementById("messageInput");
+    const status = document.getElementById("chatMessageStatus");
+    const message = input.value.trim();
+
+    if(!message) return;
+
+    const button = document.getElementById("sendMessageBtn");
+    button.disabled = true;
+    status.textContent = "Sending...";
+
+    const {error} = await db
+        .from("messages")
+        .insert({
+            friendship_id: activeConversation.friendship_id,
+            sender_id: currentUser.id,
+            message_text: message
+        });
+
+    button.disabled = false;
+
+    if(error){
+        status.textContent = "Message failed: " + error.message;
+        console.error(error);
+        return;
+    }
+
+    input.value = "";
+    status.textContent = "";
+    await loadChatMessages();
+    await loadConversations();
+}
+
+document.getElementById("sendMessageBtn")
+    .addEventListener("click", sendMessage);
+
+document.getElementById("messageInput")
+    .addEventListener("keydown", function(event){
+        if(event.key === "Enter"){
+            sendMessage();
+        }
+    });
 
   
 function escapeHTML(value){
@@ -181,5 +342,31 @@ item.style.display=item.textContent.toLowerCase().includes(q)?"block":"none";
 
 init();
 </script>
+  
+<main class="chat-layout">
+
+    <section class="card">
+        <h2>Messages</h2>
+        <p class="subtitle">Your accepted friends</p>
+        <div id="conversationList">
+            Loading conversations...
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 id="chatTitle">Select a conversation</h2>
+        <div id="chatMessages" style="height:350px;overflow-y:auto;margin:20px 0;padding:10px;background:#09182a;border-radius:8px;">
+            <p class="subtitle">Choose a friend to start chatting.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <input id="messageInput" type="text" placeholder="Write a message..." disabled>
+            <button id="sendMessageBtn" class="primary" style="width:auto;margin-top:0;" disabled>Send</button>
+        </div>
+        <div id="chatMessageStatus" class="message"></div>
+    </section>
+
+</main>
+
 </body>
 </html>
