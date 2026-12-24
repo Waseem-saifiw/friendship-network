@@ -611,6 +611,31 @@ document.getElementById("peopleSearchInput").addEventListener("keydown",function
             username.textContent = "@" + person.username;
             item.appendChild(username);
         }
+     const addButton = document.createElement("button");
+addButton.type = "button";
+addButton.className = "primary";
+addButton.textContent = "Add Friend";
+
+addButton.addEventListener("click", async function(){
+    addButton.disabled = true;
+    addButton.textContent = "Sending...";
+
+    const {error} = await supabaseClient.rpc(
+        "send_friend_request",
+        {p_target_user_id: person.user_id}
+    );
+
+    if(error){
+        addButton.disabled = false;
+        addButton.textContent = "Add Friend";
+        alert(error.message);
+        return;
+    }
+
+    addButton.textContent = "Request Sent";
+});
+
+item.appendChild(addButton);
 
         results.appendChild(item);
     });
