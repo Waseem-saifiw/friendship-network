@@ -164,7 +164,27 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
   <p class="file-note">Your friendship network will appear here.</p>
  </div>
 </section>
- <section class="card profile-card">
+
+ <section class="card" style="width:100%;max-width:1100px;">
+    <h2>Friend Requests</h2>
+    <p class="subtitle">Manage your friendship requests.</p>
+
+    <h3 style="margin-top:20px;">Received Requests</h3>
+    <div id="receivedRequests">
+        Loading received requests...
+    </div>
+
+    <h3 style="margin-top:25px;">Sent Requests</h3>
+    <div id="sentRequests">
+        Loading sent requests...
+    </div>
+
+    <div id="friendRequestsMessage" class="message"></div>
+
+    <button type="button" class="primary" id="refreshRequestsBtn">
+        Refresh Requests
+    </button>
+</section><section class="card profile-card">
   <section class="card" style="width:100%;max-width:1100px;">
     <h2>Find People</h2>
     <p class="subtitle">Search members by name or username.</p>
