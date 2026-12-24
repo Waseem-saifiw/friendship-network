@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Friendship Network - Build meaningful connections and explore your circle of friends.">
+<title>Friendship Network | Connect Beyond Boundaries</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:Arial, sans-serif;
+ background:#081426;
+ color:#fff;
+ line-height:1.6;
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:22px 7%;
+ border-bottom:1px solid #23334b;
+}
+.logo{font-size:23px;font-weight:bold;color:#fff}
+.logo span{color:#55c5ff}
+nav{display:flex;gap:25px;align-items:center}
+nav a{color:#cbd5e1;text-decoration:none;font-size:14px}
+.btn{
+ display:inline-block;
+ padding:12px 22px;
+ border-radius:8px;
+ background:#38bdf8;
+ color:#061426;
+ text-decoration:none;
+ font-weight:bold;
+}
+.btn-outline{
+ border:1px solid #38bdf8;
+ color:#38bdf8;
+ background:transparent;
+}
+.hero{
+ min-height:590px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:40px;
+ padding:80px 8%;
+}
+.hero-content{max-width:600px}
+.tag{
+ color:#38bdf8;
+ font-size:13px;
+ letter-spacing:2px;
+ text-transform:uppercase;
+}
+h1{
+ font-size:clamp(40px,6vw,65px);
+ line-height:1.12;
+ margin:20px 0;
+}
+h1 span{color:#38bdf8}
+.hero p{color:#aab8cc;font-size:17px;margin-bottom:30px}
+.hero-buttons{display:flex;gap:14px;flex-wrap:wrap}
+.visual{
+ width:390px;
+ max-width:100%;
+ min-height:340px;
+ border:1px solid #263b58;
+ border-radius:22px;
+ background:linear-gradient(145deg,#142b48,#0b192c);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ position:relative;
+}
+.network{
+ width:290px;height:250px;position:relative;
+}
+.node{
+ position:absolute;
+ width:65px;height:65px;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#173e60;
+ border:2px solid #38bdf8;
+ font-size:25px;
+ z-index:2;
+}
+.n1{left:112px;top:0}
+.n2{left:0;top:100px}
+.n3{right:0;top:100px}
+.n4{left:112px;bottom:0}
+.line{
+ position:absolute;height:2px;
+ background:#38bdf8;
+ transform-origin:left center;
+ opacity:.65;
+}
+.l1{width:125px;left:145px;top:65px;transform:rotate(135deg)}
+.l2{width:125px;left:145px;top:65px;transform:rotate(45deg)}
+.l3{width:125px;left:35px;top:132px;transform:rotate(45deg)}
+.l4{width:125px;left:145px;top:132px;transform:rotate(135deg)}
+section.features{padding:75px 8%;background:#0d1d32}
+.section-title{text-align:center;margin-bottom:45px}
+.section-title h2{font-size:34px;margin-bottom:10px}
+.section-title p{color:#9aabc1}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:22px;
+}
+.card{
+ background:#13263e;
+ border:1px solid #263c58;
+ padding:28px;
+ border-radius:15px;
+}
+.card .emoji{font-size:30px}
+.card h3{margin:15px 0 8px}
+.card p{color:#aab8cc;font-size:14px}
+.join{
+ padding:80px 20px;
+ text-align:center;
+}
+.join h2{font-size:35px;margin-bottom:12px}
+.join p{color:#aab8cc;margin-bottom:25px}
+footer{
+ padding:25px;
+ text-align:center;
+ border-top:1px solid #23334b;
+ color:#8495aa;
+ font-size:13px;
+}
+@media(max-width:750px){
+ header{padding:18px 5%}
+ nav a:not(.btn){display:none}
+ .hero{padding:65px 6%;flex-direction:column;text-align:center}
+ .hero-buttons{justify-content:center}
+ .visual{width:100%;max-width:390px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">Friendship<span>Network</span></div>
+ <nav>
+  <a href="#features">Features</a>
+  <a href="#about">About</a>
+  <a class="btn btn-outline" href="#join">Login</a>
+  <a class="btn" href="#join">Sign Up</a>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="about">
+ <div class="hero-content">
+  <div class="tag">More than just social networking</div>
+  <h1>Your World.<br>Your Friends.<br><span>Your Network.</span></h1>
+  <p>
+   Discover meaningful connections, build your personal friendship
+   network and stay connected with the people who matter.
+  </p>
+  <div class="hero-buttons">
+   <a href="#join" class="btn">Get Started</a>
+   <a href="#features" class="btn btn-outline">Explore Features</a>
+  </div>
+ </div>
+
+ <div class="visual">
+  <div class="network">
+   <div class="line l1"></div>
+   <div class="line l2"></div>
+   <div class="line l3"></div>
+   <div class="line l4"></div>
+   <div class="node n1">👤</div>
+   <div class="node n2">👥</div>
+   <div class="node n3">👤</div>
+   <div class="node n4">👥</div>
+  </div>
+ </div>
+</section>
+
+<section class="features" id="features">
+ <div class="section-title">
+  <h2>Everything in Your Network</h2>
+  <p>One place to manage your friendships and connections.</p>
+ </div>
+
+ <div class="cards">
+  <div class="card">
+   <div class="emoji">🌐</div>
+   <h3>Friendship Map</h3>
+   <p>Explore your friendship network through an interactive connection map.</p>
+  </div>
+
+  <div class="card">
+   <div class="emoji">🔒</div>
+   <h3>Privacy First</h3>
+   <p>Your personal information stays protected through privacy-based access.</p>
+  </div>
+
+  <div class="card">
+   <div class="emoji">💬</div>
+   <h3>Private Chat</h3>
+   <p>Connect and communicate with your accepted friends.</p>
+  </div>
+
+  <div class="card">
+   <div class="emoji">👥</div>
+   <h3>Group Connections</h3>
+   <p>Create groups and bring your friends together in one place.</p>
+  </div>
+ </div>
+</section>
+
+<section class="join" id="join">
+ <h2>Build Your Friendship Network</h2>
+ <p>Your connections. Your community. Your network.</p>
+ <a href="#" class="btn">Coming Soon</a>
+</section>
+</main>
+
+<footer>
+ © 2026 Friendship Network. All rights reserved.
+</footer>
+
+</body>
+</html>
