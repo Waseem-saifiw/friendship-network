@@ -216,6 +216,7 @@ async function showDashboard(user){
  document.getElementById("dashboard").style.display="flex";
  document.getElementById("userEmail").textContent=user.email||"Logged in";
  await loadProfile();
+ await loadPrivacySettings();
 }
 
 async function loadProfile(){
