@@ -77,32 +77,83 @@ currentUser=data.session.user;
 await loadConversations();
 }
 
+  
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, function(char){
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
 async function loadConversations(){
-const list=document.getElementById("conversationList");
-list.textContent="Loading...";
+    const list = document.getElementById("conversationList");
+    list.textContent = "Loading conversations...";
 
-const {data,error}=await db.rpc("get_my_friends");
+    const { data, error } = await db.rpc("get_my_conversations");
 
-if(error){
-list.textContent="Unable to load conversations: "+error.message;
-return;
+    if(error){
+        list.textContent = "Unable to load conversations: " + error.message;
+        console.error(error);
+        return;
+    }
+
+    if(!data || data.length === 0){
+        list.textContent = "No conversations yet. Add a friend to start chatting.";
+        return;
+    }
+
+    list.innerHTML = "";
+
+    for(const friend of data){
+        let photoUrl = null;
+
+        if(friend.avatar_url){
+            const {data: photoData, error: photoError} = await db
+                .storage
+                .from("profile-photos")
+                .createSignedUrl(friend.avatar_url, 3600);
+
+            if(!photoError){
+                photoUrl = photoData.signedUrl;
+            }
+        }
+
+        const item = document.createElement("div");
+        item.className = "conversation";
+
+        const name = friend.display_name || "Member";
+        const lastMessage = friend.last_message || "Start a conversation";
+
+        item.innerHTML = `
+            <div style="display:flex;align-items:center;gap:12px;">
+                ${
+                    photoUrl
+                    ? `<img src="${photoUrl}" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">`
+                    : `<div style="width:45px;height:45px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;">👤</div>`
+                }
+                <div style="flex:1;min-width:0;">
+                    <div style="font-weight:bold;">${escapeHTML(name)}</div>
+                    <div style="font-size:13px;color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        ${escapeHTML(lastMessage)}
+                    </div>
+                </div>
+                ${
+                    Number(friend.unread_count) > 0
+                    ? `<span style="background:#d4af37;color:#000;border-radius:20px;padding:3px 8px;">${friend.unread_count}</span>`
+                    : ""
+                }
+            </div>
+        `;
+
+        item.onclick = () => openChat(friend);
+        list.appendChild(item);
+    }
 }
-
-if(!data||!data.length){
-list.textContent="No accepted friends found yet.";
-return;
-}
-
-list.innerHTML="";
-data.forEach(friend=>{
-const item=document.createElement("div");
-item.className="conversation";
-item.textContent=friend.full_name||friend.username||"Friend";
-item.onclick=()=>openChat(friend);
-list.appendChild(item);
-});
-}
-
 async function openChat(friend){
 activeFriend=friend;
 document.getElementById("chatHeader").textContent=
