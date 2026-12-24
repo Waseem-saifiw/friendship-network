@@ -522,7 +522,7 @@ async function loadNetwork(){
  canvas.textContent="Loading your network...";
  message.textContent="";
 
- const {data,error}=await supabaseClient.rpc("get_my_network");
+const {data,error}=await supabaseClient.rpc("get_my_network_graph");
 
  if(error){
   canvas.textContent="";
@@ -533,80 +533,66 @@ async function loadNetwork(){
 
  canvas.textContent="";
 
- if(!data||data.length===0){
-  canvas.textContent="No friends found yet. Your network will appear when you make friends.";
-  return;
- }
-
- const groups={
-  friend:[],
-  friend_of_friend:[]
- };
-
- data.forEach(person=>{
-  if(groups[person.node_type]){
-   groups[person.node_type].push(person);
-  }
- });
-
- async function createNode(person){
-  const node=document.createElement("div");
-  node.className="network-node";
-  node.style.margin="10px";
-
-  if(person.avatar_url){
-   const {data:photo}=await supabaseClient.storage
-    .from("profile-photos")
-    .createSignedUrl(person.avatar_url,3600);
-
-   if(photo?.signedUrl){
-    const img=document.createElement("img");
-    img.src=photo.signedUrl;
-    img.alt="Profile photo";
-    node.appendChild(img);
-   }
-  }
-
-  const name=document.createElement("strong");
-  name.textContent=person.display_name||"Member";
-  node.appendChild(name);
-
-  if(person.username){
-   const username=document.createElement("small");
-   username.textContent="@"+person.username;
-   node.appendChild(username);
-  }
-
-  return node;
- }
-
- const friendHeading=document.createElement("h3");
- friendHeading.textContent="My Friends";
- canvas.appendChild(friendHeading);
-
- const friendList=document.createElement("div");
- friendList.style.cssText="display:flex;flex-wrap:wrap;gap:12px;margin:15px 0 25px;";
- canvas.appendChild(friendList);
-
- for(const person of groups.friend){
-  friendList.appendChild(await createNode(person));
- }
-
- const fofHeading=document.createElement("h3");
- fofHeading.textContent="Friends of Friends";
- canvas.appendChild(fofHeading);
-
- const fofList=document.createElement("div");
- fofList.style.cssText="display:flex;flex-wrap:wrap;gap:12px;margin-top:15px;";
- canvas.appendChild(fofList);
-
- for(const person of groups.friend_of_friend){
-  fofList.appendChild(await createNode(person));
- }
-
- message.textContent="Network loaded successfully.";
- message.className="message success";
+if(!data || !data.nodes || data.nodes.length === 0){
+    canvas.textContent = "No connections available yet.";
+    return;
 }
+
+networkNodes = data.nodes;
+networkEdges = data.edges || [];
+ const nodes = new vis.DataSet(
+    networkNodes.map(person => ({
+        id: person.person_id,
+        label: person.display_name || "Member",
+        title: person.username ? "@" + person.username : "",
+        level: person.level,
+        shape: "dot",
+        size: person.level === 0 ? 32 : 22,
+        color: {
+            background: person.level === 0 ? "#b8860b" : "#171717",
+            border: "#d4af37",
+            highlight: {
+                background: "#d4af37",
+                border: "#ffffff"
+            }
+        },
+        font: {
+            color: "#ffffff",
+            size: 16
+        }
+    }))
+);
+
+const edges = new vis.DataSet(
+    networkEdges.map(edge => ({
+        from: edge.source,
+        to: edge.target,
+        color: "#b8860b",
+        width: 2
+    }))
+);
+
+network = new vis.Network(
+    canvas,
+    { nodes, edges },
+    {
+        physics: {
+            stabilization: true,
+            barnesHut: {
+                gravitationalConstant: -3000,
+                springLength: 180
+            }
+        },
+        interaction: {
+            dragNodes: true,
+            dragView: true,
+            zoomView: true
+        }
+    }
+);
+
+message.textContent = "Network graph loaded.";
+message.className = "message success";
  document.getElementById("refreshNetworkBtn").addEventListener("click",loadNetwork);
  document.getElementById("searchPeopleBtn").addEventListener("click",searchPeople);
 document.getElementById("refreshRequestsBtn")
@@ -786,7 +772,24 @@ async function loadFriendRequests(){
     await loadFriendRequests();
     await loadNetwork();
 }
+function resetNetworkView(){
+    if(network){
+        network.moveTo({
+            position: {x: 0, y: 0},
+            scale: 1,
+            animation: true
+        });
+    }
+}
 
+function fitNetworkView(){
+    if(network){
+        network.fit({
+            animation: true
+        });
+    }
+}
+ 
 async function loadSentRequests(){
     const sent = document.getElementById("sentRequests");
 
