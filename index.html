@@ -540,8 +540,30 @@ if(!data || !data.nodes || data.nodes.length === 0){
     return;
 }
 
-networkNodes = data.nodes;
- console.log("NETWORK DATA:", data.nodes);
+networkNodes = await Promise.all(
+    data.nodes.map(async person => {
+        if (!person.avatar_url) {
+            return {...person, image_url: null};
+        }
+
+        const {data: photoData, error: photoError} =
+            await supabaseClient.storage
+                .from("profile-photos")
+                .createSignedUrl(person.avatar_url, 3600);
+
+        if (photoError) {
+            console.error("Photo error:", photoError);
+            return {...person, image_url: null};
+        }
+
+        return {
+            ...person,
+            image_url: photoData.signedUrl
+        };
+    })
+);
+
+console.log("NETWORK DATA:", networkNodes);
 networkEdges = data.edges || [];
 visNodes = new vis.DataSet(
     networkNodes.map(person => ({
@@ -549,7 +571,8 @@ visNodes = new vis.DataSet(
         label: person.display_name || "Member",
         title: person.username ? "@" + person.username : "",
         level: person.level,
-        shape: "dot",
+        shape: person.image_url ? "circularImage" : "dot",
+image: person.image_url || undefined,
         size: person.level === 0 ? 32 : 22,
         color: {
             background: person.level === 0 ? "#b8860b" : "#171717",
@@ -825,7 +848,8 @@ function resetNetworkView(){
         label: person.display_name || "Member",
         title: person.username ? "@" + person.username : "",
         level: person.level,
-        shape: "dot",
+        shape: person.image_url ? "circularImage" : "dot",
+image: person.image_url || undefined,
         size: person.level === 0 ? 32 : 22,
         color: {
             background: person.level === 0 ? "#b8860b" : "#171717",
