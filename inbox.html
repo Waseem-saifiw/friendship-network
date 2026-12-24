@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox | Friendship Network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 25px;border-bottom:1px solid #b8860b;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d4af37;font-size:21px;font-weight:bold}
+a{color:#d4af37;text-decoration:none}
+.layout{display:grid;grid-template-columns:330px 1fr;height:calc(100vh - 65px)}
+.sidebar{border-right:1px solid #333;padding:20px;overflow:auto}
+.sidebar h2{color:#d4af37}
+.search{width:100%;padding:13px;background:#171717;border:1px solid #555;color:white;border-radius:8px}
+.chat-area{display:flex;flex-direction:column;min-width:0}
+.chat-header{padding:18px;border-bottom:1px solid #333;color:#d4af37;font-weight:bold}
+.messages{flex:1;overflow:auto;padding:20px}
+.empty{text-align:center;color:#999;margin-top:100px}
+.composer{display:flex;gap:10px;padding:15px;border-top:1px solid #333}
+.composer input{flex:1;min-width:0;padding:13px;background:#171717;border:1px solid #555;color:white;border-radius:8px}
+button{background:#b8860b;color:#000;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+.conversation{padding:15px;margin-top:10px;background:#171717;border:1px solid #333;border-radius:9px;cursor:pointer}
+.conversation:hover{border-color:#d4af37}
+.message{max-width:75%;padding:12px;margin:10px 0;border-radius:12px;background:#222}
+.message.mine{margin-left:auto;background:#72550b}
+@media(max-width:650px){
+.layout{grid-template-columns:1fr;height:auto}
+.sidebar{border-right:0;border-bottom:1px solid #333;max-height:260px}
+.chat-area{height:65vh}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Friendship Network</div>
+<a href="index.html">← Dashboard</a>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<h2>Inbox</h2>
+<input class="search" id="search" placeholder="Search conversations...">
+<div id="conversationList">Loading conversations...</div>
+</aside>
+
+<main class="chat-area">
+<div class="chat-header" id="chatHeader">Select a conversation</div>
+<div class="messages" id="messages">
+<div class="empty">Select a friend to start chatting.</div>
+</div>
+<div class="composer">
+<input id="messageInput" placeholder="Write a message..." disabled>
+<button id="sendButton" disabled>Send</button>
+</div>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL="https://drcrvubplupddtitxdnv.supabase.co";
+const SUPABASE_KEY="sb_publishable_0aKBKg6UEnNmgSTSnav-aA_70TCfSPB";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let activeFriend=null;
+
+async function init(){
+const {data,error}=await db.auth.getSession();
+if(error||!data.session){
+location.href="index.html";
+return;
+}
+currentUser=data.session.user;
+await loadConversations();
+}
+
+async function loadConversations(){
+const list=document.getElementById("conversationList");
+list.textContent="Loading...";
+
+const {data,error}=await db.rpc("get_my_friends");
+
+if(error){
+list.textContent="Unable to load conversations: "+error.message;
+return;
+}
+
+if(!data||!data.length){
+list.textContent="No accepted friends found yet.";
+return;
+}
+
+list.innerHTML="";
+data.forEach(friend=>{
+const item=document.createElement("div");
+item.className="conversation";
+item.textContent=friend.full_name||friend.username||"Friend";
+item.onclick=()=>openChat(friend);
+list.appendChild(item);
+});
+}
+
+async function openChat(friend){
+activeFriend=friend;
+document.getElementById("chatHeader").textContent=
+friend.full_name||friend.username||"Friend";
+document.getElementById("messageInput").disabled=false;
+document.getElementById("sendButton").disabled=false;
+document.getElementById("messages").innerHTML=
+'<div class="empty">Chat history will appear here.</div>';
+}
+
+document.getElementById("sendButton").onclick=async()=>{
+if(!activeFriend)return;
+const input=document.getElementById("messageInput");
+const content=input.value.trim();
+if(!content)return;
+alert("Chat database integration is the next step.");
+};
+
+document.getElementById("search").oninput=function(){
+const q=this.value.toLowerCase();
+document.querySelectorAll(".conversation").forEach(item=>{
+item.style.display=item.textContent.toLowerCase().includes(q)?"block":"none";
+});
+};
+
+init();
+</script>
+</body>
+</html>
