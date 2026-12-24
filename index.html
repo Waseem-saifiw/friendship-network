@@ -622,7 +622,7 @@ addButton.addEventListener("click", async function(){
 
     const {error} = await supabaseClient.rpc(
         "send_friend_request",
-        {p_target_user_id: person.user_id}
+        {p_target_id: person.user_id}
     );
 
     if(error){
