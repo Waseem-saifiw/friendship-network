@@ -322,6 +322,8 @@ async function showDashboard(user){
  await loadPrivacySettings();
  await loadBlockedUsers();
  await loadNetwork();
+ await loadFriendRequests();
+await loadSentRequests();
 }
 
  
@@ -572,7 +574,11 @@ async function loadNetwork(){
 }
  document.getElementById("refreshNetworkBtn").addEventListener("click",loadNetwork);
  document.getElementById("searchPeopleBtn").addEventListener("click",searchPeople);
+document.getElementById("refreshRequestsBtn")
+.addEventListener("click",loadFriendRequests);
 
+document.getElementById("refreshRequestsBtn")
+.addEventListener("click",loadSentRequests);
 document.getElementById("peopleSearchInput").addEventListener("keydown",function(event){
     if(event.key==="Enter"){
         searchPeople();
@@ -660,6 +666,137 @@ item.appendChild(addButton);
         results.appendChild(item);
     });
 }
+async function loadFriendRequests(){
+    const received = document.getElementById("receivedRequests");
+    const sent = document.getElementById("sentRequests");
+    const message = document.getElementById("friendRequestsMessage");
+
+    received.textContent = "Loading...";
+    sent.textContent = "Loading...";
+    message.textContent = "";
+
+    const {data, error} = await supabaseClient.rpc("get_friend_requests");
+
+    if(error){
+        received.textContent = "Could not load requests.";
+        message.textContent = error.message;
+        message.className = "message error";
+        return;
+    }
+
+    received.innerHTML = "";
+
+    if(!data || data.length === 0){
+        received.textContent = "No received requests.";
+    } else {
+        data.forEach(request => {
+            const item = document.createElement("div");
+            item.style.cssText =
+                "padding:15px;margin:10px 0;background:#171717;border:1px solid #b8860b;border-radius:10px;color:white;";
+
+            const name = document.createElement("strong");
+            name.textContent = request.sender_name || "Member";
+            item.appendChild(name);
+
+            if(request.sender_username){
+                const username = document.createElement("p");
+                username.textContent = "@" + request.sender_username;
+                item.appendChild(username);
+            }
+
+            const accept = document.createElement("button");
+            accept.className = "primary";
+            accept.textContent = "Accept";
+            accept.onclick = () => respondToFriendRequest(request.request_id, "accepted");
+
+            const reject = document.createElement("button");
+            reject.className = "secondary";
+            reject.textContent = "Reject";
+            reject.style.marginLeft = "8px";
+            reject.onclick = () => respondToFriendRequest(request.request_id, "rejected");
+
+            item.appendChild(accept);
+            item.appendChild(reject);
+            received.appendChild(item);
+        });
+    }
+
+    message.textContent = "Received requests loaded.";
+    message.className = "message success";
+}
+ async function respondToFriendRequest(requestId, response){
+    const message = document.getElementById("friendRequestsMessage");
+
+    const {error} = await supabaseClient.rpc(
+        "respond_friend_request",
+        {
+            p_request_id: requestId,
+            p_response: response
+        }
+    );
+
+    if(error){
+        message.textContent = error.message;
+        message.className = "message error";
+        return;
+    }
+
+    message.textContent =
+        response === "accepted"
+        ? "Friend request accepted successfully."
+        : "Friend request rejected.";
+
+    message.className = "message success";
+
+    await loadFriendRequests();
+    await loadNetwork();
+}
+
+async function loadSentRequests(){
+    const sent = document.getElementById("sentRequests");
+
+    sent.textContent = "Loading sent requests...";
+
+    const {data, error} = await supabaseClient.rpc(
+        "get_sent_friend_requests"
+    );
+
+    if(error){
+        sent.textContent = error.message;
+        return;
+    }
+
+    sent.innerHTML = "";
+
+    if(!data || data.length === 0){
+        sent.textContent = "No sent requests.";
+        return;
+    }
+
+    data.forEach(request => {
+        const item = document.createElement("div");
+
+        item.style.cssText =
+            "padding:15px;margin:10px 0;background:#171717;border:1px solid #b8860b;border-radius:10px;color:white;";
+
+        const name = document.createElement("strong");
+        name.textContent = request.receiver_name || "Member";
+        item.appendChild(name);
+
+        if(request.receiver_username){
+            const username = document.createElement("p");
+            username.textContent = "@" + request.receiver_username;
+            item.appendChild(username);
+        }
+
+        const status = document.createElement("small");
+        status.textContent = "Request Pending";
+        item.appendChild(status);
+
+        sent.appendChild(item);
+    });
+}
+ 
  async function unblockUser(blockedUserId){
  const message=document.getElementById("blockedUsersMessage");
 
