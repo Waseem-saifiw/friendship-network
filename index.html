@@ -7,6 +7,9 @@
 <title>Friendship Network | Connect</title>
 <meta name="description" content="Build meaningful friendships and explore your personal friendship network.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <link rel="stylesheet" href="https://unpkg.com/vis-network/styles/vis-network.min.css">
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -159,10 +162,39 @@ footer{text-align:center;padding:20px;color:#8294aa;font-size:12px}
  </button>
 
  <div id="networkMessage" class="message" aria-live="polite"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
 
- <div id="networkCanvas" style="min-height:300px;margin-top:20px;overflow:auto;">
-  <p class="file-note">Your friendship network will appear here.</p>
- </div>
+    <input
+        type="text"
+        id="networkSearch"
+        placeholder="Search name or username..."
+        oninput="filterNetwork()"
+        style="flex:1;min-width:200px;"
+    >
+
+    <select id="networkFilter" onchange="filterNetwork()">
+        <option value="all">All Connections</option>
+        <option value="direct">Direct Friends</option>
+        <option value="second">Friends of Friends</option>
+        <option value="mutual">Mutual Friends</option>
+    </select>
+
+    <select id="networkLevel" onchange="filterNetwork()">
+        <option value="all">All Levels</option>
+        <option value="1">1st Level</option>
+        <option value="2">2nd Level</option>
+        <option value="3">3rd Level</option>
+    </select>
+
+</div>
+<div id="networkCanvas"
+     style="width:100%;height:650px;margin-top:20px;background:#080808;border:1px solid #b8860b;border-radius:14px;overflow:hidden;">
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+    <button type="button" class="secondary" onclick="resetNetworkView()">Reset View</button>
+    <button type="button" class="secondary" onclick="fitNetworkView()">Fit Network</button>
+</div>
 </section>
 
  <section class="card" style="width:100%;max-width:1100px;">
@@ -278,6 +310,9 @@ const supabaseClient = window.supabase.createClient(
 
 let currentMode = "login";
 let currentUser = null;
+ let network = null;
+let networkNodes = null;
+let networkEdges = null;
 let existingAvatarPath = null;
 
 function showMessage(text,type){
