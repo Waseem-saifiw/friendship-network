@@ -253,16 +253,19 @@ async function sendMessage(){
     await loadChatMessages();
     await loadConversations();
 }
+document.addEventListener("DOMContentLoaded", function(){
 
-document.getElementById("sendMessageBtn")
-    .addEventListener("click", sendMessage);
+    document.getElementById("sendMessageBtn")
+        .addEventListener("click", sendMessage);
 
-document.getElementById("messageInput")
-    .addEventListener("keydown", function(event){
-        if(event.key === "Enter"){
-            sendMessage();
-        }
-    });
+    document.getElementById("messageInput")
+        .addEventListener("keydown", function(event){
+            if(event.key === "Enter"){
+                sendMessage();
+            }
+        });
+
+});
 
   
 function escapeHTML(value){
