@@ -354,13 +354,13 @@ document.getElementById("messages").innerHTML=
 '<div class="empty">Chat history will appear here.</div>';
 }
 
-document.getElementById("sendButton").onclick=async()=>{
-if(!activeFriend)return;
-const input=document.getElementById("messageInput");
-const content=input.value.trim();
-if(!content)return;
-alert("Chat database integration is the next step.");
-};
+
+const oldSendButton = document.getElementById("sendButton");
+
+if(oldSendButton){
+    oldSendButton.onclick = sendMessage;
+}
+
 
 document.getElementById("search").oninput=function(){
 const q=this.value.toLowerCase();
